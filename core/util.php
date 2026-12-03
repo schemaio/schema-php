@@ -980,6 +980,8 @@ function image_url($params)
             $type = 'image/gif';
         } else if ($ext == 'jpg' || $ext == 'jpeg') {
             $type = 'image/jpeg';
+        } else if ($ext == 'webp') {
+            $type = 'image/webp';
         }
     }
 
@@ -999,6 +1001,15 @@ function image_url($params)
             $image_write = 'imagegif';
             $image_ext = '.gif';
             break;
+        case 'webp':
+        case 'image/webp':
+            if (function_exists('imagewebp')) {
+                $image_write = 'imagewebp';
+                $image_ext = '.webp';
+                $image_quality = '80';
+                break;
+            }
+            // Without GD WebP support, fall through and write JPEG
         case 'jpg':
         case 'jpeg':
         case 'image/jpg':
@@ -1163,7 +1174,7 @@ function image_url($params)
         imagealphablending($dest_image, false);
         imagesavealpha($dest_image, true);
         imagecolortransparent($dest_image, imagecolorallocatealpha($dest_image, 255, 255, 255, 127));
-    } else if ($image_write === 'imagegif') {
+    } else if ($image_write === 'imagegif' || $image_write === 'imagewebp') {
         imagealphablending($dest_image, false);
         imagesavealpha($dest_image, true);
         imagecolortransparent($dest_image, imagecolorallocatealpha($dest_image, 255, 255, 255, 127));
@@ -1181,6 +1192,8 @@ function image_url($params)
             $image_write($dest_image, $file_path, $image_quality);
         } elseif ($image_write === 'imagegif') {
             $image_write($dest_image, $file_path);
+        } elseif ($image_write === 'imagewebp') {
+            $image_write($dest_image, $file_path, $image_quality);
         }
     } else {
         throw new \Exception("Unable to save image in ".str_replace('//', '/', dirname($file_path))."/ (permission denied)");
